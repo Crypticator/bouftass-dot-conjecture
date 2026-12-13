@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor}
+\usepackage[a4paper,left=27mm,right=27mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,urlcolor=teal!65!black,citecolor=teal!65!black]{hyperref}
+\definecolor{ink}{HTML}{17364B}
+\definecolor{accent}{HTML}{176F74}
+\hypersetup{pdftitle={The Bouftass--Dot Conjecture},pdfauthor={Samir Bouftass},pdfsubject={Double prime exchanges and local costs}}
+\pagestyle{fancy}\fancyhf{}\lhead{\footnotesize\textsf{BOUFTASS--DOT}}\rhead{\footnotesize\textsf{RESEARCH MEMOIR}}\cfoot{\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\refname}{References}
+\renewcommand{\proofname}{Proof}
+\newtheorem{theoreme}{Theorem}[section]
+\newtheorem{proposition}[theoreme]{Proposition}
+\newtheorem{lemme}[theoreme]{Lemma}
+\newtheorem{corollaire}[theoreme]{Corollaire}
+\theoremstyle{definition}
+\newtheorem{defn}[theoreme]{Definition}
+\newtheorem{conjecture}[theoreme]{Conjecture}
+\newtheorem{exemple}[theoreme]{Example}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\bd}{\mathrm{BD}}
+\newcommand{\parity}{2\mathbb Z}
+\setlength{\emergencystretch}{2em}\clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
+\begin{document}
+\begin{titlepage}
+\color{ink}
+\noindent\textsf{\bfseries INDEPENDENT RESEARCH MEMOIR}\hfill\textsf{DECEMBER 2026}
+\par\smallskip\noindent\textcolor{accent}{\rule{\textwidth}{1pt}}
+\vspace*{28mm}
+
+{\Huge\bfseries The Bouftass--Dot Conjecture\par}
+\vspace{7mm}
+{\LARGE Double Prime Exchanges and Coverage\\[2pt] at the Log-Squared Scale\par}
+\vspace{19mm}
+{\Large Samir Bouftass\par}
+\vspace{2mm}
+{\large Independent researcher\par}
+\vfill
+\noindent\begin{minipage}{0.84\textwidth}
+At a prime cut, remove two primes from the left and insert two from the right. A conservation identity reduces the problem to finding two displacements with a prescribed sum. This memoir formulates the coverage conjecture, establishes sufficient conditions for realizing a cost, and describes two reproducible computational studies.
+\end{minipage}
+
+\vspace{10mm}
+\noindent\textsf{Version 0.5 \quad | \quad English edition \quad | \quad December 2026}
+\end{titlepage}
+\setcounter{page}{2}
+\section*{Abstract}
+At each prime cut \(x\), consider the costs \(b_1+b_2-a_1-a_2\) of exchanges \(a_1<a_2\le x<b_1<b_2\) between odd primes. The Bouftass--Dot conjecture asserts that there is a constant \(C>0\) such that every sufficiently large prime cut realizes every even cost in \([C(\log x)^2,2C(\log x)^2]\). The minimum cost is determined by the three consecutive gaps around the cut. Above that minimum, realization can be tested using a collision-corrected convolution of crossings or by adding two restricted sumsets. Deterministic criteria, including a variance certificate, give sufficient local conditions. An exhaustive computation over 99,901 consecutive cuts distinguishes missing costs below the minimum from those above it; a second sample targets 60 cuts preceding large gaps. Singular-series heuristics and moment assumptions are stated separately. For all 19,551 targets in the second sample, excluding any eight primes leaves a witness; nine exclusions suffice to eliminate all witnesses at exactly three targets. Every target admits seven pairwise prime-disjoint witnesses, and this uniform guarantee is sharp on the sample. The general conjecture remains open.
+\par\smallskip
+\noindent\textbf{Keywords:} primes; prime gaps; restricted sumsets; quadruples; singular series; exact computation.\\
+\textbf{MSC 2020:} 11N05, 11P32 (primary); 11Y99 (secondary).
+
+
+
+
+
+\clearpage\begingroup\small\tableofcontents\endgroup\clearpage
+
+\section{The Coverage Problem}
+\subsection{Exchanges as transport across a cut}
+Let \(p_1=3,p_2=5,\ldots\) be the increasing sequence of odd primes. Fix a cut \(x=p_i\). The prime at the cut may be used on the left, once. Each side contributes two distinct primes, and the two sides are disjoint, so four distinct primes are required.
+
+\begin{defn}
+A witness for cost \(d\) at cut \(x\) is a quadruple
+\[
+ a_1<a_2\le x<b_1<b_2,\qquad b_1+b_2-a_1-a_2=d
+\]
+of odd primes. Write \(W_x(k)\) for the number of witnesses for cost \(d=2k\), counting each quadruple once. Set \(W_x(k)=0\) for \(k\le0\).
+\end{defn}
+The ordering makes the cost positive, and the difference of two even sums makes it even. The identity
+\[
+ d=(x-a_1)+(x-a_2)+(b_1-x)+(b_2-x)
+\]
+is the starting point of the integer mechanics used here. Absolute positions cancel, leaving four nonnegative distances from the cut. Hence each prime in a witness lies in \([x-d,x+d]\), regardless of any model of prime distribution. This localization applies both to a single cost and to a bounded band of costs.
+
+\begin{exemple}
+At \(x=547\), the primes \(499,541;557,563\) give \(d=80\), with distances \(48,6,10,16\). The same witness can be paired into crossings of lengths \(58,22\), or into crossings of lengths \(64,16\). The cost is independent of the pairing.
+\end{exemple}
+
+\subsection{The order of quantifiers}
+\begin{conjecture}[Bouftass--Dot]\label{conj:bd}
+There exist \(C>0\) and \(x_0>0\) such that for every prime \(x\ge x_0\) and every \(d\in\parity\) satisfying
+\[
+ C(\log x)^2\le d\le 2C(\log x)^2,
+\]
+we have \(W_x(d/2)>0\). The logarithm is natural.
+\end{conjecture}
+For fixed \(C\), write \(\bd(C)\) for the assertion with a threshold \(x_0\) that may depend on \(C\). The conjecture asserts \(\exists C:\bd(C)\). An isolated counterexample need not refute \(\bd(C)\), since it may lie below the threshold. Even infinitely many counterexamples for one \(C\) would not refute the existential statement without information about other values of \(C\). Nor do we assume that \(\bd(C)\) implies \(\bd(C')\) for \(C'>C\): the band moves, and realizability is not monotone in cost.
+
+The rank, scale, and target are separate parameters. Coverage at almost every cut, infinitely many realizations of a fixed cost, and coverage at one of three neighboring cuts are different assertions. All numerical claims in this memoir concern explicitly specified finite sets.
+
+\subsection{Relation to previous work}
+Fang and Chen \cite[Sections 1, 3 and 5, pp.~373, 377 and 381]{fang} already define \(V_s\), the set of differences obtained by replacing any number of primes in an initial segment by an equal number beyond the cut, subject to a fixed budget of \(1100\). Their two-replacement case is a direct antecedent of the bounded-cost construction. Their theorem concerns the sum \(U+V_s\), where \(U\) permits corrections using prime powers. The present conjecture asks for coverage using exactly two exchanges, at all sufficiently large cuts and over a moving band of order \((\log x)^2\). The comparison with Goldbach goes only as far as sums of primes: neither pair sum is fixed here, and one cut constrains all four positions.
+
+The \((\log x)^2\) scale comes from Cramér's question on large gaps \cite{cramer}; it assumes neither a particular normalized constant for the actual primes nor the validity of an independent model. Banks, Ford and Tao \cite{bft} explain the role of sieve constraints in models for extreme gaps. Results on short intervals \cite{bhp}, bounded gaps \cite{maynard}, and averages over short intervals \cite{gallagher} concern different orders of quantifiers. These comparisons do not establish priority.
+
+\section{The Minimum Cost and Nearby Gaps}
+\subsection{An identity for the minimum}
+Write \(g_i=p_{i+1}-p_i\).
+
+\begin{theoreme}\label{thm:min}
+The minimum for two exchanges already appears, with shifted indices, in Fang and Chen \cite[Section 5, p.~381]{fang}. For \(i\ge2\), the least cost at \(x=p_i\) is
+\[
+ M_i=p_{i+1}+p_{i+2}-p_i-p_{i-1}=g_{i-1}+2g_i+g_{i+1}.
+\]
+Its unique witness consists of the two primes nearest the cut on each side.
+\end{theoreme}
+\begin{proof}
+The sum \(a_1+a_2\) is maximized uniquely by \(a_1=p_{i-1},a_2=p_i\). The sum \(b_1+b_2\) is minimized uniquely by \(b_1=p_{i+1},b_2=p_{i+2}\). The two choices are compatible. The second equality follows by decomposing the distances into successive gaps.
+\end{proof}
+
+\begin{corollaire}\label{cor:gap}
+If \(\bd(C)\) holds, then for every sufficiently large index,
+\[
+ M_i\le C(\log p_i)^2+2,\qquad g_i\le \tfrac C2(\log p_i)^2+1.
+\]
+In particular, a bound of the form \(g_i=O((\log p_i)^2)\) is necessary for the conjecture.
+\end{corollaire}
+\begin{proof}
+The smallest even integer \(\ge C(\log p_i)^2\) is at most \(C(\log p_i)^2+2\) and belongs to the band when \(i\) is sufficiently large. It must therefore be realizable. Now use \(2g_i\le M_i\).
+\end{proof}
+
+The necessary bound concerns clusters of three gaps, not just \(g_i\). If
+\[
+ G_*=\limsup_i \frac{g_i}{(\log p_i)^2},
+ \qquad M_*=\limsup_i \frac{M_i}{(\log p_i)^2},
+\]
+then \(2G_*\le M_*\le4G_*\) in the extended reals. For the upper bound when \(G_*<\infty\), the neighboring gaps are \(O((\log p_j)^2)\); consequently \(p_{i\pm1}/p_i\to1\), and their logarithms can be interchanged asymptotically in the bound. Every admissible constant must satisfy \(C\ge M_*\). The uniform estimate of Baker, Harman and Pintz \cite{bhp} gives \(g_i=O(p_i^{0.525})\). By Theorem~\ref{thm:min}, this yields a \emph{witness} of cost \(O(p_i^{0.525})\) at every sufficiently large cut, but it does not give coverage of prescribed costs at that scale.
+
+\subsection{Why a gap bound alone is insufficient}
+The progression of odd integers congruent to \(1\bmod 4\) has gaps of only \(4\), yet every cost is divisible by \(4\). The obstruction can be localized without introducing a global density bias modulo \(4\). Start with all odd integers. For sufficiently large \(j\), in the disjoint windows centered at \(X_j=2^{2^j}+1\) with radius \(\lfloor(\log X_j)^3\rfloor\), retain only the integers congruent to \(1\bmod 4\). The deletions have density zero, and no gap exceeds \(4\) because the whole progression \(1\bmod4\) is still present. For any fixed \(C\), at \(x=X_j\) and for sufficiently large \(j\), localization forces every prime substitute in a witness for the proposed band to lie in that window. Targets \(2\bmod4\) are impossible there. This is not a model of the primes. It shows that gap bounds and global density alone do not guarantee local coverage.
+
+\subsection{The first missing costs above the minimum}
+\begin{theoreme}[Second cost and anchored witnesses]\label{thm:next}
+For \(i\ge3\), the second smallest distinct cost is
+\[
+ M_i+\min(g_{i-2},g_{i+2}).
+\]
+Moreover, for \(0\le e<\min(g_{i-1},g_{i+1})\), a quadruple of cost \(M_i+e\) must have \(a_2=p_i\) and \(b_1=p_{i+1}\). In this range, realizability is equivalent to
+\[
+ e\ \in\ \{p_{i-1}-p_j:j\le i-1\}
+       +\{p_j-p_{i+2}:j\ge i+2\}.
+\]
+\end{theoreme}
+\begin{proof}
+The greatest possible sum for a left pair other than the maximal pair is \(p_i+p_{i-2}\). If the pair omits \(p_i\), its entries are at most \(p_{i-1},p_{i-2}\); if it contains \(p_i\), its other entry is at most \(p_{i-2}\). Similarly, the second smallest right-pair sum is \(p_{i+1}+p_{i+3}\). The smallest nonzero increment in cost is therefore the lesser of the two penalties, and it is attained by changing just one side. For the anchored case, decompose the increment into four nonnegative terms:
+\[
+ e=(p_i-a_2)+(p_{i-1}-a_1)+(b_1-p_{i+1})+(b_2-p_{i+2}).
+\]
+Changing \(a_2\) costs at least \(g_{i-1}\), and changing \(b_1\) costs at least \(g_{i+1}\). Once these two endpoints are fixed, the other two vary independently, giving the equivalence.
+\end{proof}
+For example, at \(p_i=370\,261\), the minimum is \(252\) and the second cost is \(258\). The cost \(254\), in the band for \(C=1.5\), is missing for reasons of order alone. The theorem distinguishes this case from a missing cost farther above the minimum, such as \(354\) at \(484\,853\).
+
+
+\subsection{More than two exchanges}
+For a fixed integer \(r\ge1\), we can exchange \(r\) distinct primes on each side. The same ordering argument gives the exact minimum
+\begin{equation}\label{eq:minr}
+ M_i^{(r)}=\sum_{j=-(r-1)}^{r-1}(r-|j|)g_{i+j}\qquad (i\ge r).
+\end{equation}
+Indeed, the minimum right sum uses \(p_{i+1},\ldots,p_{i+r}\), and the maximum left sum uses \(p_{i-r+1},\ldots,p_i\). In the difference, a gap occurs once for each of the \(r\) nested crossings \(p_{i-j},p_{i+j+1}\), \(0\le j<r\), that contains it. This formula does not imply inclusion between the cost sets for successive values of \(r\).
+
+\section{Two Exact Descriptions of the Witness Set}
+\subsection{Restricted sumsets of half-distances}
+The two sets
+\[
+ L_x=\{(x-p)/2:p\le x,\ p\text{ an odd prime}\},\qquad
+ U_x=\{(q-x)/2:q>x,\ q\text{ an odd prime}\}
+\]
+consist of nonnegative integers, with \(0\in L_x\) and \(0\notin U_x\).
+For \(A\subseteq\NN\cup\{0\}\), write \(A^{\wedge2}=\{a+a':a,a'\in A,\ a<a'\}\). Then
+\begin{equation}\label{eq:sumset}
+ W_x(k)>0\quad\Longleftrightarrow\quad k\in L_x^{\wedge2}+U_x^{\wedge2}.
+\end{equation}
+The choices on the two sides are independent, so the identity also preserves multiplicities when the sets are replaced by their representation functions. To compute up to \(k=B\), discard all half-distances greater than \(B\); no positive term can be canceled by a negative term.
+The restriction on the sumsets is essential: allowing \(a=a'\) would introduce spurious witnesses that use the same prime twice.
+
+\subsection{Crossings and endpoint collisions}
+For \(h\ge1\), let
+\[
+ \mathcal E_x(h)=\{(p,q):p\le x<q,\ q-p=2h,\ p,q\text{ odd primes}\},
+ \qquad R_x(h)=|\mathcal E_x(h)|.
+\]
+At a fixed displacement, \(\mathcal E_x(h)\) is a matching: each vertex has at most one opposite endpoint. The left prime lies in \((x-2h,x]\), so the count is inherently local. Two crossings with half-displacements \(h\) and \(j\) give a witness of cost \(2(h+j)\) if their four endpoints are distinct.
+
+For \(h,j\ge1\), let \(A_x(h,j)\) count pairs of crossings sharing their left endpoint, and let \(B_x(h,j)\) count pairs sharing their right endpoint. These are \emph{ordered} pairs, with the first crossing in \(\mathcal E_x(h)\).
+
+\begin{proposition}[Collision-corrected convolution]\label{prop:conv}
+For \(k\ge2\),
+\[
+ 4W_x(k)=\sum_{h=1}^{k-1}\left(
+  R_x(h)R_x(k-h)-A_x(h,k-h)-B_x(h,k-h)
+  +\mathbf1_{2h=k}R_x(h)\right).
+\]
+When \(2h=k\), the contribution on the right is \(R_x(h)(R_x(h)-1)\).
+\end{proposition}
+\begin{proof}
+The two collision terms subtract pairs sharing an endpoint. Sharing both endpoints means taking the same crossing twice, which is possible only for \(h=k-h\); inclusion--exclusion adds it back once. Each valid quadruple contributes four times to the right-hand side, from two matchings of its endpoints and two orders. This remains true when the displacements of the two crossings agree: the edges are still distinct.
+\end{proof}
+
+The identity also has a truncated polynomial form. Let \(P_x(z)=\sum_{h\le B}R_x(h)z^h\). Let \(F_p(z)\) sum \(z^{(q-p)/2}\) over crossings from \(p\) in \(\bigcup_{h\le B}\mathcal E_x(h)\), and let \(G_q(z)\) be the corresponding sum on the right. Through degree \(B\),
+\[
+ 4\sum_k W_x(k)z^k=P_x(z)^2-\sum_{p}F_p(z)^2-\sum_q G_q(z)^2+P_x(z^2).
+\]
+Thus a large average of the uncorrected convolution does not certify a target if the mass comes from endpoint collisions.
+
+\subsection{A generating function for all exchanges}
+The product
+\begin{equation}\label{eq:prod}
+  L_i(u,z)U_i(v,z)=
+  \prod_{j\le i}\bigl(1+u z^{(p_i-p_j)/2}\bigr)
+  \prod_{j>i}\bigl(1+v z^{(p_j-p_i)/2}\bigr)
+\end{equation}
+gives \(W_{p_i}(k)=[u^2v^2z^k]L_iU_i\). The second product is well-defined coefficient by coefficient: only finitely many factors contribute to any fixed degree in \(z\). Using degree \(r\) in each marker counts \(r\)-fold exchanges. The algorithm therefore extends to \(r\) without changing the localization argument.
+
+\section{Moving the Cut}
+\subsection{The validity interval of a witness}
+Fix a quadruple \(a_1<a_2<b_1<b_2\) of prescribed cost. The cuts at which it is a witness are exactly the prime ranks corresponding to \([a_2,b_1)\). Its cost does not change as the cut moves. For fixed \(k\), let \(I_i(k)\) count cost-\(2k\) quadruples with \(a_2=p_{i+1}\), and let \(O_i(k)\) count those with \(b_1=p_{i+1}\). Then
+\begin{equation}\label{eq:flux}
+ W_{p_{i+1}}(k)-W_{p_i}(k)=I_i(k)-O_i(k).
+\end{equation}
+This follows by subtracting the two indicators of membership in \([a_2,b_1)\). Both boundary counts are finite by localization, even though the full family of quadruples may be infinite. The identity preserves information about witnesses entering and leaving that a total over all cuts would discard.
+
+\subsection{Changing the center}
+If \(\Delta_i=(p_{i+1}-p_i)/2\), the products in \eqref{eq:prod} satisfy
+\[
+ L_{i+1}(u,z)=(1+u)L_i(uz^{\Delta_i},z),\qquad
+ U_i(v,z)=(1+v z^{\Delta_i})U_{i+1}(v z^{\Delta_i},z).
+\]
+The first shift adds \(\Delta_i\) to all left half-distances and introduces a new zero. The second reads the shift backward and places \(p_{i+1}\) on the right of the old cut. These relations remain valid modulo \(z^{B+1}\). However, updating a truncated window in the direction \(i\mapsto i+1\) requires information about new primes on the right; the inverse identity cannot recover coefficients already omitted.
+
+\subsection{Variants and their quantifiers}
+The \emph{three-cut} variant requires, for each \(k\) in the band defined at \(p_i\), a witness at one or more of \(p_{i-1},p_i,p_{i+1}\). A \emph{grid} variant also allows a shift in cost from \(2k\) to \(2(k-1)\) or \(2(k+1)\). Requiring the grid condition only when its targets pass the minimum-cost test is a separate variant and must be stated explicitly. Strict coverage implies the three-cut variant; the converse does not follow from \eqref{eq:flux}. In the main moving-cut experiment reported here, only the cut changes: the band and the cost stay fixed at their central values.
+
+
+\section{Deterministic Coverage Certificates}
+\subsection{Two matchings and a union of paths}
+\begin{lemme}\label{lem:paths}
+If \(h\ne j\), the graph formed by \(\mathcal E_x(h)\cup\mathcal E_x(j)\) is a disjoint union of paths. In particular, \(R_x(h)\ge2\) and \(R_x(j)\ge2\) guarantee two vertex-disjoint edges, one from each family. The same conclusion holds if one family is nonempty and the other contains at least three edges.
+\end{lemme}
+\begin{proof}
+Each vertex has degree at most two, with at most one edge of each color. A cycle would alternate colors. Starting on the left, following an \(h\)-edge, and returning along a \(j\)-edge adds \(2(h-j)\) to the left vertex. The same nonzero increment repeats every two edges, making it impossible to return to the starting vertex. Hence there is no cycle.
+
+Take two edges of each color. If no pair of different colors is disjoint, each edge of the second color must connect an endpoint of the first edge of the first color to an endpoint of the second. The edges of the second color are themselves disjoint, so these four edges form a cycle, a contradiction. Finally, any given edge can meet at most two edges of a matching, one at each endpoint.
+\end{proof}
+If \(h=j\), two distinct crossings suffice because they belong to the same matching. If \(h\ne j\) and one family contains just one edge, the exact test is whether it avoids at least one edge of the other family. With one edge against two, the only failure is when its endpoints meet the two different edges. These cases explain the distinction between an average pair count and the actual number of quadruples.
+
+\subsection{Occupancy certificates}
+Fix \(k\) and a nonempty set \(I\subseteq\{1,\ldots,k-1\}\) invariant under the involution \(h\mapsto k-h\). For \(t\ge1\), let \(S_t=\{h\in I:R_x(h)\ge t\}\).
+\begin{proposition}\label{prop:occupation}
+Either of the conditions
+\[
+ 2|S_2|>|I|,\qquad |S_1|+|S_3|>|I|
+\]
+is sufficient to realize \(2k\).
+\end{proposition}
+\begin{proof}
+In the first case, \(S_2\) meets its reflection in \(I\). Apply Lemma~\ref{lem:paths} to the two displacements, or use the matching property when \(h=k-h\). In the second case, \(S_1\) meets the reflection of \(S_3\). Use the one-versus-three case of the lemma; at a fixed point there are at least three edges in the same matching.
+\end{proof}
+These tests use the frequencies of the levels of \(R_x\) directly. They are sufficient, not necessary: a cost may be attained by two rare but disjoint crossings even when both tests fail.
+
+\subsection{A variance certificate}
+With \(I\) as above, let \(\mu=\E_I R_x(h)\) and \(\sigma^2=\Var_I R_x(h)\), using the uniform distribution on \(I\).
+\begin{theoreme}\label{thm:var}
+If \(\mu>1\) and \(\sigma^2<(\mu-1)^2\), then \(W_x(k)>0\).
+\end{theoreme}
+\begin{proof}
+Let \(q=\PP_I(R_x(h)\le1)\). If \(q=0\), the required occupancy holds; \(q=1\) contradicts \(\mu>1\). For \(0<q<1\), the conditional mean \(a=\E_I[R_x(h)\mid R_x(h)\le1]\) satisfies \(a\le1\). The variance of the two conditional means is \(q(\mu-a)^2/(1-q)\), a lower bound on the total variance. Thus
+\[
+ q\le \frac{\sigma^2}{\sigma^2+(\mu-1)^2}<\tfrac12 .
+\]
+This is Cantelli's one-sided inequality in this setting. Since \(R_x(h)\) is integer-valued, more than half the displacements admit at least two crossings, and Proposition~\ref{prop:occupation} applies.
+\end{proof}
+
+If \(m=|I|\), \(s_1=\sum_{h\in I}R_x(h)\), and \(s_2=\sum_{h\in I}R_x(h)^2\), the conditions can be written without division:
+\begin{equation}\label{eq:integercert}
+ s_1>m,\qquad m s_2<2s_1^2-2ms_1+m^2.
+\end{equation}
+The inequality is strict; equality gives no certificate. For the same \(k\), each symmetric window supplies a logically separate test: success on any one suffices, even if the test values are related. Our computations use the union of two tests, not a probabilistic model for their outcomes.
+
+\subsection{A necessary supply of local primes}
+Let \(D\) be the largest requested cost, and let \(l,r\) be the counts of odd primes in \([x-D,x]\) and \((x,x+D]\). If \(N\) distinct costs are realized, then
+\[
+ N\le \binom l2\binom r2,\qquad lr\ge2\sqrt N,\qquad l+r\ge 2\sqrt2\,N^{1/4}.
+\]
+Each quadruple has one cost, and localization places it in the specified rectangle of choices. The last two inequalities follow from \(\binom l2\le l^2/2\), \(\binom r2\le r^2/2\), and the arithmetic--geometric mean inequality. The raw number of quadruples can nonetheless overestimate coverage because different quadruples can have the same cost.
+
+\section{Congruences, Heuristics, and the Remaining Gap}
+\subsection{An exact modular filter}
+For an integer \(q\ge2\), reduce the two restricted sumsets in \eqref{eq:sumset} modulo \(q\), after truncating the half-distances at \(k\). If the residue of \(k\) is absent from the sum of the reduced supports, the target is impossible. If the summands are reduced before pairing, preserve their multiplicity in each residue class; otherwise two distinct primes in the same class might wrongly be treated as a repeated prime. This is a one-way test: a target residue may be present even though all corresponding sums differ from the target by nonzero multiples of \(q\). Combining modular conditions over full periods does not put primes in the actual witness window.
+
+\subsection{Fixed costs and the order of quantifiers}
+\begin{proposition}
+For every even \(d\ge12\), an admissible quadruple of shifts would produce cost \(d\) at infinitely many cuts under the Hardy--Littlewood prime \(4\)-tuple conjecture \cite{hl}.
+\end{proposition}
+\begin{proof}
+For \(d=12\) and \(d=14\), use \(\{0,2,6,8\}\) and \(\{0,4,6,12\}\), respectively. Both are admissible modulo \(2\) and \(3\), and primes greater than \(4\) pose no obstruction. For \(d\ge16\), take the shifts \(\{0,2,u,v\}\) with \(v=d+2-u\). Set \(u=6\) when \(d+2\equiv0,2\bmod3\), and \(u=8\) when \(d+2\equiv1\bmod3\). All shifts are even and \(0<2<u<v\), since \(d\ge16\). Modulo \(3\), both \(u\) and \(v\) are in \(\{0,2\}\). Modulo \(2\) only one class is used, and four shifts cannot cover all classes modulo any prime \(\ell\ge5\). Thus the quadruple is admissible. Under the prime \(4\)-tuple conjecture, infinitely many \(t\) make \(t,t+2,t+u,t+v\) all prime. At \(x=t+2\) their cost is \(u+v-2=d\).
+\end{proof}
+Here \(d\) is fixed first, and the cut emerges from the construction. In \(\bd(C)\), the cut is given first and the target grows with it. A qualitative prime \(4\)-tuple conjecture does not provide an estimate in each window of length \(O((\log x)^2)\).
+
+The recurrence threshold of \(12\) is sharp under this hypothesis. The successive gaps \(a,b,c\) between four odd integers are positive and even, and the cost is \(a+2b+c\). Below \(12\), only \(8\) and \(10\) are possible, with shift patterns \(\{0,2,4,6\}\), \(\{0,4,6,8\}\), or \(\{0,2,4,8\}\). Each covers all three residue classes modulo \(3\). A witness must therefore use \(3\), which leaves only finitely many witnesses.
+
+
+\begin{proposition}[Recurring fixed costs]
+A set of positive lower density among the positive even integers consists of costs realized at infinitely many cuts. This result is unconditional and uses Maynard's Theorem~1.2 \cite{maynard}.
+\end{proposition}
+\begin{proof}
+Apply Maynard's theorem with \(m=4\) and \(A=\{1,\ldots,H\}\). It gives \(\gg H^4\) quadruples \(h_1<h_2<h_3<h_4\) with infinitely many translates consisting entirely of primes. Each gives cost \(h_3+h_4-h_1-h_2\) at infinitely many cuts \(x=n+h_2\). The translated primes are odd for large \(n\), so the cost is even. It is less than \(2H\), and for a prescribed cost the first three shifts determine the fourth. A cost can therefore arise from at most \(H^3\) quadruples. There are \(\gg H\) recurring costs up to \(2H\), giving positive lower density.
+\end{proof}
+
+
+\subsection{A local profile for crossings}
+Set
+\[
+ C_2=\prod_{\ell>2,\ \ell\text{ prime}}\left(1-\frac1{(\ell-1)^2}\right),
+ \qquad
+ H(h)=\prod_{\substack{\ell\mid h\\\ell>2}}\frac{\ell-1}{\ell-2}.
+\]
+The conjectural density of prime pairs at gap \(2h\), per starting point, is \(2C_2 H(h)/(\log x)^2\). Over the starting window \((x-2h,x]\), this suggests the profile
+\begin{equation}\label{eq:profile}
+ \lambda_x(h)=\frac{4C_2 h}{(\log x)^2}H(h).
+\end{equation}
+This is not an established pointwise approximation to \(R_x(h)\) when \(h\) is of order \((\log x)^2\). Even a good average estimate for the number of pairs need not control their concentration on particular values of \(h\).
+
+Fix \(0<\beta<1\) and put
+\[
+ I_{k,\beta}=\{h\in\{1,\ldots,k-1\}: |h-k/2|\le\beta k/2\},
+ \qquad c=\frac{2k}{(\log x)^2}.
+\]
+Here \(c\) is the cost normalized to the conjectural scale.
+\begin{theoreme}[Moments of the profile, not of the primes]\label{thm:synthetic}
+If \(x\to\infty\) with \(c\) in a compact subset of \((0,\infty)\), then
+\[
+ \E_I\lambda_x=c+o(1),\qquad
+ \E_I\lambda_x^2=c^2(1+v_\beta)+o(1),
+ \qquad
+ v_\beta=\left(1+\frac{\beta^2}{3}\right)
+   \prod_{\ell>2}\left(1+\frac1{(\ell-1)^3}\right)-1 .
+\]
+The product runs over primes. The errors are uniform on the compact set.
+\end{theoreme}
+\begin{proof}
+Write \(H(h)=\prod_{\ell>2}(1+a_\ell\mathbf1_{\ell\mid h})\) with \(a_\ell=1/(\ell-2)\). Expanding gives a sum over squarefree divisors with positive coefficients; the second moment uses \(2a_\ell+a_\ell^2\) in place of \(a_\ell\). In both expansions the sum of coefficients divided by the corresponding divisor converges, since the local factor is \(1+O(\ell^{-2})\). For each fixed divisor \(d\), the average over its multiples, weighted by \((2h/k)^j\) for \(j=1,2\), tends to \(1/d\) times the integral average over the corresponding interval. The normalized weight of the multiples is \(O_\beta(1/d)\) uniformly in \(d\): the interval contains at most \(k/d\) positive multiples. The convergent series lets us pass to the limit term by term. The geometric factor \(2h/k\) has limiting average \(1\), and its square has limiting average \(1+\beta^2/3\). Finally,
+\[
+ C_2\prod_{\ell>2}(1+a_\ell/\ell)=1,\qquad
+ \frac{1+(2a_\ell+a_\ell^2)/\ell}{(1+a_\ell/\ell)^2}
+   =1+(\ell-1)^{-3}.
+\]
+These identities give the stated normalization and relative variance.
+\end{proof}
+
+\subsection{A conditional criterion for the conjecture}
+\begin{corollaire}[Under two uniform moment assumptions]\label{cor:conditional}
+Fix \(\beta\) with \(v_\beta<1\). For a sufficiently large \(C>1\), suppose that uniformly over prime cuts \(x\to\infty\) and over \(k\) with \(C\le c\le2C\),
+\[
+ \E_{I_{k,\beta}} R_x(h)=c+o(1),\qquad
+ \E_{I_{k,\beta}}[R_x(h)(R_x(h)-1)]\le (1+v_\beta)c^2+o(1).
+\]
+Then \(\bd(C)\) holds.
+\end{corollaire}
+\begin{proof}
+Since \(R^2=R(R-1)+R\), the assumptions give
+\(\Var_I R_x\le c+v_\beta c^2+o(1)\). The difference
+\((c-1)^2-(c+v_\beta c^2)=(1-v_\beta)c^2-3c+1\)
+is uniformly strictly positive on \(c\in[C,2C]\) when \(C>1\) is sufficiently large. Apply Theorem~\ref{thm:var} to each prime cut and each target in the band.
+\end{proof}
+A Poisson law conditional on the profile \eqref{eq:profile} would have second factorial moment \(\E\lambda_x^2\), motivating the two assumptions. Correlations among primes in the actual windows may change that estimate. No independence of crossings is used in the deterministic theorems. As a guide, the thresholds computed from the profile are about \(3.61\) for \(\beta=1/2\) and \(3.26\) for \(\beta=1/4\). These are sufficient thresholds for the certificate \emph{under the stated assumptions}; they say nothing about the truth of the conjecture or the best possible constant.
+
+\subsection{The four-prime term}
+Let \(\mathbf1_{\mathcal P}\) denote the indicator of the odd primes. Then
+\[
+ R_x(h)=\sum_{x-2h<n\le x}\mathbf1_{\mathcal P}(n)\mathbf1_{\mathcal P}(n+2h).
+\]
+The second factorial moment counts ordered pairs of distinct starting points. For fixed \(h\) the factorial term is exactly
+\[
+ \sum_{\substack{x-2h<n\le x\\ x-2h<n+t\le x,\ t\ne0}}
+ \mathbf1_{\mathcal P}(n)\mathbf1_{\mathcal P}(n+2h)
+ \mathbf1_{\mathcal P}(n+t)\mathbf1_{\mathcal P}(n+t+2h).
+\]
+The four entries of a potentially nonzero summand are distinct: two distinct starting points lie strictly less than \(2h\) apart. The remaining task is to bound these parallelogram configurations uniformly from above in the windows at prime cuts, together with a lower bound for the first moment at the correct scale. An average over \(x\) could address a weaker version, but would not prove Corollary~\ref{cor:conditional}.
+
+
+\section{Computations on the Primes}
+\subsection{Two computational methods}
+The program \texttt{verify.py} applies the sieve of Eratosthenes up to \(2^{24}+10\,000\). It brackets the correctly rounded decimal logarithm using the two adjacent decimals and rounds subsequent operations outward. It stops if the two bounds do not determine the same integer endpoint of a band. The primary method constructs restricted sumsets by representing each set as a binary integer: a bit is \(1\) when the corresponding half-distance is present. A second method searches for two disjoint crossings. The methods use different combinatorial criteria but share the sieve and the window definitions.
+
+\subsection{A consecutive range of prime cuts}
+The test covers odd-prime ranks 100 through 100,000, inclusive: \(99\,901\) cuts up to \(p_{100000}=1\,299\,721\), with \(p_1=3\). A cut--target pair is the unit of counting. The bands for \(C=1.25\), \(1.5\), and \(2\) overlap, so we do not sum their counts as distinct pairs. The moving-cut test looks for the \emph{same target} at \(p_{i-1},p_i,p_{i+1}\), using the band defined at the central cut.
+
+\begin{table}[htbp]
+\centering
+\caption{Coverage in bands defined at the central cut.}
+\label{tab:contig}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\(C\)&Targets&Missing&Below \(M_i\)&Above \(M_i\)&Cuts with&Missing at\\
+ &&at center & & &a miss&all three cuts\\
+\midrule
+\(1.25\)&10\,612\,565&1\,819&120&1\,699&725&31\\
+\(1.5\)&12\,734\,725&176&6&170&87&0\\
+\(2\)&16\,979\,918&2&0&2&1&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+The two lowest set bits in the primary method are checked against the minimum and second-smallest cost for all \(99\,901\) cuts. Among the missing costs above the minimum, Theorem~\ref{thm:next} accounts for exactly 30 targets for \(C=1.25\) and four for \(C=1.5\), because they lie strictly below the second cost. Neither missing target for \(C=2\) lies in that interval. At ranks 100 to 1,000, we also compare the two methods for all positive half-costs up to the upper bound for \(C=2\), including those below the band: \(119\,175\) comparisons. Table~\ref{tab:contig} concerns closed bands and does not establish an asymptotic threshold.
+
+\subsection{Two types of failure}
+At \(1\,327\), the four primes nearest the cut are \(1321,1327;1361,1367\), giving \(M_i=80\). Cost \(78\) is in the band for \(C=1.5\) and fails for reasons of order alone. At \(484\,853\), the nearest primes are \(484829,484853;484867,484927\), giving \(M_i=112\). Yet the costs \(354\) and \(372\) are missing from the band for \(C=2\). This is a coverage failure above the minimum. A third cost, \(264\), lies in the central band for \(C=1.5\): it is recovered at the left cut but not at the right cut. Its witness on the left is \(484763,484777;484853,484951\).
+\begin{table}[htbp]
+\centering
+\caption{Distinct witnesses, without ordering within either pair.}
+\label{tab:ex}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Cut& \(d=264\) & \(d=354\) & \(d=372\)\\
+\midrule
+\(484\,829\)&1&12&11\\
+\(484\,853\)&0&0&0\\
+\(484\,867\)&0&10&8\\
+\bottomrule
+\end{tabular}
+\end{table}
+The fact that \(C=2\) gives fewer failures than \(C=1.5\) on this sample does not establish monotonicity in \(C\), since the bands differ. The one cut failing for \(C=2\) illustrates why a global coverage proportion close to \(1\) is not a universal certificate.
+
+\subsection{A targeted test before large gaps}
+In each of the twelve blocks \([2^e,2^{e+1})\), \(12\le e\le23\), select the five primes \(p_i\) with the largest following gap \(g_i\), breaking ties in favor of smaller \(p_i\). The largest gap in this sample is \(154\). At each cut we test the targets in the band for \(C=4\) using \(I_{k,1/2}\) and \(I_{k,1/4}\). The test \eqref{eq:integercert} applies to each window without any adjustment after seeing the data.
+
+\begin{table}[htbp]
+\centering
+\caption{Certificates and direct search before large gaps.}
+\label{tab:stress}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Test at 60 cuts & Number of targets\\
+\midrule
+Total in the bands for \(C=4\) & 19\,551\\
+Certified by occupancy on \(I_{k,1/2}\) & 19\,551\\
+Certified by variance on \(I_{k,1/2}\) & 17\,677\\
+Certified by variance on \(I_{k,1/4}\) & 18\,890\\
+Certified by variance on at least one window & 18\,892\\
+Not certified by variance; confirmed by direct search & 659\\
+Missing & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+The two exact methods agree on all \(19\,551\) targets, and the \(18\,892\) variance certificates agree with their decisions. The occupancy condition \(2|S_2|>|I|\) from Proposition~\ref{prop:occupation} alone certifies all \(19\,551\) targets on \(I_{k,1/2}\). The lowest observed fraction is \(108/200\), at \(x=1\,357\,201\) and \(d=798\). The 659 targets missed by the variance certificate are covered by occupancy; direct search provides an additional check.
+
+
+\subsection{Witness redundancy on the same sample}
+Keep the cut \(x\) and cost \(d=2k\) fixed, even if the prime \(x\) is excluded from witnesses. Let \(v(p)\) be the number of witnesses containing \(p\). Excluding \(t\) primes eliminates at most the sum of their incidences \(v(p)\), since every eliminated witness is counted at least once. This sum is bounded by the sum \(B_t\) of the \(t\) largest incidences. Thus \(W_x(k)-B_t\) is a lower bound on the remaining count.
+
+If \(L_j,U_j\) count pairs of half-distances on the two sides, then \(W_x(k)=\sum_j L_j U_{k-j}\). To compute \(v(p)\), for each pair containing \(p\) add the number of complementary pairs on the opposite side. The incidences on each side sum to \(2W_x(k)\), providing a check.
+Across the \(19\,551\) targets, the smallest lower bounds from this method for \(t=0,1,2,3,4\) are \(157,117,84,53,20\), respectively. In particular, \emph{every target retains at least 20 witnesses after excluding any four primes}. The bound \(20\) is attained by this calculation at \(x=35\,617,\ d=440\): \(W_x(k)=226\), and the four largest incidences are \(60,56,49,41\). This need not be the exact survivor count, since an eliminated witness can be counted more than once. The calculation concerns the finite sample only.
+
+
+
+\subsection{Exact exclusion threshold on the sample}\label{sec:retrait}
+The bound \(W_x(k)-B_t\) does not always determine whether all witnesses can be eliminated. To decide this, let \(\tau_x(d)\) be the smallest number of primes whose set meets every witness. The cut \(x\) and the cost \(d\) remain fixed. Excluding \(x\) from the allowable witness entries does not move the cut.
+
+\begin{proposition}[A finite threshold certified by computation]\label{prop:seuilretrait}
+Over the \(19\,551\) cut--cost pairs in the \(C=4\) sample, the minimum of \(\tau_x(d)\) is \(9\). Excluding any eight primes always leaves a witness, and the exact minimum number of survivors after eight exclusions is \(1\).
+\end{proposition}
+\begin{proof}
+For each target, reconstruct the witness family \(\mathcal W\) by matching complementary pair sums on opposite sides of the cut. Every entry lies in \([x-d,x+d]\). We check that \(|\mathcal W|\) agrees with the count from the preceding section. For \(16\,878\) targets the sum of the eight largest incidences is strictly less than \(|\mathcal W|\), so eight primes cannot meet all witnesses at those targets.
+
+For the remaining \(2\,673\) targets, at a given search node let \(F\) be the unhit witnesses and \(t\) the remaining exclusion budget. If \(F=\varnothing\), the chosen primes hit all witnesses. If \(F\ne\varnothing\) and \(t=0\), or the sum of the \(t\) largest incidences in \(F\) is less than \(|F|\), success is impossible. Otherwise choose a witness \(Q\in F\) and open four branches, one for each prime \(p\) in \(Q\), replacing \(F\) by \(F\setminus\{W:p\in W\}\) and \(t\) by \(t-1\). Every hitting set must meet \(Q\), so a successful search must pass through one of these branches. The tree terminates, and pruning uses an upper bound on the union size. The program in the appendix rules out a hitting set with \(t=8\) in every case.
+
+At \(x=9\,551\), \(d=336\), there are \(349\) witnesses. The nine primes
+\[
+ \{9463,9511,9547,9551,9587,9623,9629,9677,9689\}
+\]
+hit them all. If we exclude exactly the eight listed primes other than \(9\,551\), the unique remaining witness is \((9433,9551;9601,9719)\). We check this case separately by trial division and enumeration of the first three entries, determining the fourth from the cost. This gives both asserted equalities.
+\end{proof}
+If we exclude only the prime at the cut, the same count gives an exact minimum of 127 witnesses, attained at \(x=107\,377,\ d=544\).
+
+\subsection{The three extremal targets and disjoint witnesses}\label{sec:sept}
+\begin{proposition}[Finite classification and sharp guarantee]\label{prop:sept}
+In the same sample, exactly three targets satisfy \(\tau_x(d)=9\):
+\[
+ (9\,551,336),\qquad (9\,551,342),\qquad (43\,331,456).
+\]
+All others satisfy \(\tau_x(d)\ge10\). Let \(\nu_x(d)\) be the largest number of pairwise prime-disjoint witnesses. Then \(\min_{(x,d)}\nu_x(d)=7\), with the minimum over the sample.
+\end{proposition}
+\begin{proof}
+For the classification, the verification program reconstructs the witnesses using trial division, then repeats the search of Proposition~\ref{prop:seuilretrait} with a budget of nine. It uses an additional pruning rule: if more than \(t\) pairwise disjoint unhit witnesses are found, \(t\) exclusions cannot hit them all. This rule does not require a largest disjoint family. For the three listed targets, the program finds nine primes and checks that they meet every witness. For the other 19,548 targets it exhausts the search without success. Since a budget of eight is impossible, the three values of \(\tau_x(d)\) are exact.
+
+For the lower bound \(\nu_x(d)\ge7\), the certificate file gives seven quadruples for each target. The verifier checks primality, the ordering across the cut, the cost of each quadruple, and that the 28 primes on each line are all distinct. It also checks that every target appears exactly once.
+
+To prove sharpness, let \(L_m(x)\) be the sum of the \(m\) largest odd primes at most \(x\), and \(R_m(x)\) the sum of the \(m\) smallest odd primes greater than \(x\). A family of \(r\) disjoint witnesses uses \(2r\) distinct primes on each side. Adding the costs gives the necessary inequality
+\[
+  rd \;\ge\; R_{2r}(x)-L_{2r}(x).
+\]
+At \(x=4\,297\), for \(d=280\) and \(r=8\), the right-hand side is \(70\,282-67\,978=2\,304\), greater than \(8d=2\,240\). Eight disjoint witnesses are therefore impossible for this target, which has seven by its certificate.
+\end{proof}
+Both strengthenings came from an AI-assisted cross-check. They apply only to the cut--cost pairs in the sample, not to arbitrary cuts.
+
+\section{Scope and Next Questions}
+Conjecture~\ref{conj:bd} remains open. It requires both a uniform Cramér-type bound on gaps at the cut and additive coverage above the minimum. Corollary~\ref{cor:gap} proves the first implication; the artificial example and the observed missing costs above the minimum show why the second issue must be studied separately.
+
+The two exact counting descriptions have different uses. The restricted sumset tests whether a target is attained without reusing a prime. The corrected convolution accounts for endpoint collisions. The variance certificate circumvents them by ensuring sufficient complementary choices. Its conditional version gives a specific analytical objective, and the profile calculation suggests the scale to look for without claiming corresponding estimates for the primes.
+
+Two intermediate questions are worth distinguishing. First, how often is a target missing at the central cut after removing those forced to fail by \(M_i\)? Second, for a given target, can the validity intervals of its witnesses leave long runs of uncovered cuts? Identity \eqref{eq:flux} gives a way to study the second question by counting entrances and exits. An average over cuts does not by itself bound the longest run. Any proof of a variant must address the quantifiers of that variant explicitly.
+
+\subsection{Summary of dependencies}
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Statement & Status & Main input\\
+\midrule
+Cost thresholds and anchored witnesses & Proved & Order of primes around the cut\\
+Convolution, flux, and variance & Proved & Counting identities and alternating paths\\
+Normalized local profile & Proved for the profile & Euler-product averages, not prime estimates\\
+Coverage at a cut & Conditional in Section 6.4 & Two uniform moments of the crossings\\
+Numerical coverage & Verified on finite ranges & Sieve, two methods, and bracketed endpoints\\
+Universal coverage & Open & Missing uniform estimates\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Editorial note.} This is an independent research memoir with no university affiliation. It presents a conjecture and partial results and is not a degree thesis. ChatGPT assisted with drafting, typesetting, mathematical cross-checks, computational verification, and the English translation. AI-assisted checks are not peer review. No priority is claimed for the double-exchange mechanism.
+
+\clearpage
+\appendix
+\section{Reproducing the Computations}
+\subsection{Algorithms}
+Encode the support of a set \(A\) of half-distances as \(\sum_{a\in A}2^a\). To compute \(A^{\wedge2}\), traverse \(A\) in increasing order. Remove the bit for \(a\) from the remaining support, shift that support by \(a\) places, and merge it into the result by bitwise union. Removing the bit before shifting excludes the diagonal, and the ordering takes each pair once. To add the left and right supports, shift the right support by each set-bit index of the left support, take the union, and truncate at \(B\). Truncation is exact through degree \(B\) because all degrees are nonnegative.
+
+For the second test, take \(1\le h\le\lfloor k/2\rfloor\) and look for one edge in each of \(\mathcal E_x(h),\mathcal E_x(k-h)\), with distinct left endpoints and distinct right endpoints. Ordering the lengths loses no witnesses. To count quadruples, either use the factor \(4\) in Proposition~\ref{prop:conv} or remove duplicates after putting the quadruples in standard order.
+
+\subsection{Exact search for exclusion sets}
+The program \texttt{exclusions.py} reads the targets from \texttt{robustness.csv} and reconstructs the distinct quadruples by pair sums. In the tree search of Proposition~\ref{prop:seuilretrait}, it represents witnesses by bits. The mask of unhit witnesses together with the remaining budget is enough to record an impossible state. The search order cannot affect the decision. The program also verifies the \(x=9\,551\) example directly by trial division.
+
+\subsection{Files and commands}
+The archive contains the \LaTeX{} source, verification programs, and nine data files. The repository uses English file names and column labels; the underlying observations are unchanged.
+\begin{itemize}
+\item \texttt{results.json}: totals, cross-checks, and results by prime-rank block.
+\item \texttt{missing\_costs.csv}: each cut--cost pair missing at the central cut, with \(C\), prime rank, first and second costs, and a flag for absence at all three cuts.
+\item \texttt{large\_gaps.csv}: the 60 selected cuts, results of the two variance certificates, their union, and the supplementary search.
+\item \texttt{robustness.csv}: occupancy, witness counts, and redundancy bounds at the 60 selected cuts.
+\item \texttt{exclusion\_candidates.csv} and \texttt{exclusion\_results.json}: cases checked by exhaustive search and the exact threshold certificate.
+\item \texttt{nine\_exclusions.csv}: hitting sets found with nine exclusions.
+\item \texttt{seven\_witnesses.csv.gz} and \texttt{disjoint\_verification.json}: disjoint witness certificates and their verification output.
+\end{itemize}
+With Python 3.11 or later and no third-party packages, run:
+\begin{verbatim}
+python3 verify.py --end-rank 100000 --output reproduction
+python3 robustness.py reproduction
+python3 exclusions.py reproduction
+\end{verbatim}
+Checking the three extremal targets also requires a C++17 compiler:
+\begin{verbatim}
+c++ -O3 -std=c++17 checks/nine_exclusions.cpp -o check_nine
+./check_nine reproduction/robustness.csv 9 \
+  > reproduction/nine_exclusions.csv
+cp data/seven_witnesses.csv.gz reproduction/
+python3 checks/check_disjoint.py reproduction/seven_witnesses.csv.gz \
+  reproduction/robustness.csv > reproduction/disjoint_verification.json
+diff -ru data reproduction
+\end{verbatim}
+The copy command supplies the existing certificates to the verifier; it does not regenerate them. Do not run Python with \texttt{-O}, which disables verification assertions. The sieve extends beyond all windows, including those used at neighboring cuts. The program checks the range before using a window. Rank \(1\) corresponds to \(3\), not \(2\).
+
+\section{Review Checklist}
+\begin{enumerate}
+\item \textbf{Band.} The first integer \(k\) is \(\lceil C(\log x)^2/2\rceil\); the last is \(\lfloor C(\log x)^2\rfloor\).
+\item \textbf{Minimum.} The cost counts the central gap twice and each neighboring gap once.
+\item \textbf{Convolution.} A quadruple admits two matchings and two orders per matching, even when the two displacements coincide.
+\item \textbf{Moving cut.} The three-cut data keep the targets of the central cut; the bands are not recalculated at the neighboring cuts.
+\item \textbf{Heuristic.} The Euler-product averages concern the profile built using \(H(h)\); they do not settle the factorial moment of \(R_x\).
+\item \textbf{Status.} Realizing every target in a finite sample does not establish universal coverage.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{bhp} R. C. Baker, G. Harman and J. Pintz, \emph{The difference between consecutive primes, II}, Proc. Lond. Math. Soc. \textbf{83} (2001), 532--562. \url{https://doi.org/10.1112/plms/83.3.532}
+\bibitem{bft} W. D. Banks, K. Ford and T. Tao, \emph{Large prime gaps and probabilistic models}, Invent. Math. \textbf{233} (2023), 1471--1518. \url{https://doi.org/10.1007/s00222-023-01199-0}
+\bibitem{cramer} H. Cramér, \emph{On the order of magnitude of the difference between consecutive prime numbers}, Acta Arith. \textbf{2} (1936), 23--46. \href{https://www.impan.pl/en/publishing-house/journals-and-series/acta-arithmetica/all/en/publishing-house/journals-and-series/acta-arithmetica/all/2/1/93277/on-the-order-of-magnitude-of-the-difference-between-consecutive-prime-numbers}{Publisher's page}.
+\bibitem{fang} J.-H. Fang and Y.-G. Chen, \emph{On a problem of Sierpiński}, Acta Arith. \textbf{156} (2012), 373--382. \url{https://doi.org/10.4064/aa156-4-5}
+\bibitem{gallagher} P. X. Gallagher, \emph{On the distribution of primes in short intervals}, Mathematika \textbf{23} (1976), 4--9. \href{https://www.cambridge.org/core/journals/mathematika/article/on-the-distribution-of-primes-in-short-intervals/DCE557AC8750333E68426FCEEC11858C}{Publisher's page}.
+\bibitem{hl} G. H. Hardy and J. E. Littlewood, \emph{Some problems of Partitio numerorum; III: On the expression of a number as a sum of primes}, Acta Math. \textbf{44} (1923), 1--70. \url{https://doi.org/10.1007/BF02403921}
+\bibitem{maynard} J. Maynard, \emph{Small gaps between primes}, Ann. of Math. \textbf{181} (2015), 383--413. \url{https://doi.org/10.4007/annals.2015.181.1.7}
+\end{thebibliography}
+\end{document}
+

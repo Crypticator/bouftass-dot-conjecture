@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+reproduction/
+check_nine
+check_nine.exe
+/Bouftass_Dot.aux
+/Bouftass_Dot.log
+/Bouftass_Dot.out
+/Bouftass_Dot.toc
+/Bouftass_Dot.pdf
