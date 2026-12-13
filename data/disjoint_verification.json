@@ -1,0 +1,13 @@
+{
+  "targets": 19551,
+  "verified_quadruples": 136857,
+  "minimum_maximum_disjoint": 7,
+  "upper_bound_example": {
+    "cut": 4297,
+    "cost": 280,
+    "right_sum_16": 70282,
+    "left_sum_16": 67978,
+    "minimum_16_exchange_cost": 2304,
+    "eight_times_cost": 2240
+  }
+}

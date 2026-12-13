@@ -1,0 +1,33 @@
+{
+  "explicit": 2673,
+  "extremum_cost": 336,
+  "extremum_cut": 9551,
+  "extremum_total": 349,
+  "last_witness": [
+    9433,
+    9551,
+    9601,
+    9719
+  ],
+  "max_universal_withdrawal": 8,
+  "min_survivors_after_eight": 1,
+  "minimum_without_cut_prime": [
+    127,
+    107377,
+    544
+  ],
+  "nine_primes": [
+    9463,
+    9511,
+    9547,
+    9551,
+    9587,
+    9623,
+    9629,
+    9677,
+    9689
+  ],
+  "nodes": 102796,
+  "pruned": 16878,
+  "tested": 19551
+}
